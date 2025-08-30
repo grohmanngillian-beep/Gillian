@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FNAF Rätsel</title>
+    <style>
+        @keyframes blink {
+            0%, 50%, 100% { opacity: 1; }
+            25%, 75% { opacity: 0; }
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: "Arial Black", Arial, sans-serif;
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        #quiz-box {
+            background-color: rgba(30,30,30,0.95);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 0 50px #f00;
+            max-width: 600px;
+        }
+
+        h2 {
+            color: #f90;
+            animation: blink 1.5s infinite;
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            width: 80%;
+            border-radius: 8px;
+            border: none;
+            margin: 15px 0;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border-radius: 10px;
+            border: none;
+            background-color: #f90;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background-color: #fc0;
+        }
+
+        #feedback {
+            color: #f00;
+            margin-top: 15px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <div id="quiz-box">
+        <h2>Und los geht's mit den sechs Rätsel. Wer ist gesucht?</h2>
+        <p id="question"></p>
+        <input type="text" id="answer" placeholder="Antwort eingeben">
+        <br>
+        <button onclick="checkAnswer()">Antwort prüfen</button>
+        <p id="feedback"></p>
+    </div>
+
+    <audio id="correct-sound" src="correct.mp3"></audio>
+    <audio id="wrong-sound" src="wrong.mp3"></audio>
+
+    <script>
+        const questions = [
+            {
+                text: "- Ich esse gerne Pizza<br>- Ich komme in FNAF 1 zum ersten Mal vor<br>- Ich fange mit C an",
+                answer: "Chica"
+            },
+            {
+                text: "- Hinterzimmer ist mein Anfangsraum<br>- Maske sonst tot<br>- Mir fehlt ein Arm",
+                answer: "Withered Bonnie"
+            },
+            {
+                text: "- Mich muss man in einem Spiel reparieren<br>- Ich war verbuggt in Help Wanted 1 im ersten Release<br>- Ich komme nicht in UCN vor",
+                answer: "Funtime Freddy",
+                redirect: "https://example.com"
+            }
+        ];
+
+        let currentQuestion = 0;
+
+        function showQuestion() {
+            document.getElementById("question").innerHTML = "Frage " + (currentQuestion + 1) + ":<br>" + questions[currentQuestion].text;
+            document.getElementById("answer").value = "";
+            document.getElementById("feedback").innerText = "";
+        }
+
+        function playSound(id) {
+            const sound = document.getElementById(id);
+            if(sound) {
+                sound.currentTime = 0;
+                sound.play();
+            }
+        }
+
+        function checkAnswer() {
+            const userAnswer = document.getElementById("answer").value.trim();
+            if (userAnswer.toLowerCase() === questions[currentQuestion].answer.toLowerCase()) {
+                playSound("correct-sound");
+                if (questions[currentQuestion].redirect) {
+                    setTimeout(() => {
+                        window.location.href = questions[currentQuestion].redirect;
+                    }, 500);
+                } else {
+                    currentQuestion++;
+                    showQuestion();
+                }
+            } else {
+                playSound("wrong-sound");
+                document.getElementById("feedback").innerText = "Falsch, versuche es erneut!";
+            }
+        }
+
+        showQuestion();
+    </script>
+</body>
+</html>
